@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memento Hub | Customer Upload</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5efe5;color:#211b16}
+header{background:#17120f;color:#fff;padding:18px 6%;font-weight:800;font-size:22px}header span{color:#d6ad63}
+main{max-width:650px;margin:auto;padding:28px 5%}.hero{background:linear-gradient(135deg,#17120f,#493521);color:#fff;padding:34px 25px;border-radius:0 0 24px 24px}.hero h1{margin:0 0 8px;font-size:38px}.hero p{color:#eadfce}
+.card{background:#fff;padding:22px;border-radius:18px;box-shadow:0 8px 28px #0001;margin-top:18px}
+label{font-weight:700;display:block;margin-top:12px}input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin-top:7px}
+.upload{border:2px dashed #d6ad63;border-radius:15px;padding:30px;text-align:center;margin-top:15px;background:#fffaf2}
+button{width:100%;border:0;border-radius:11px;padding:14px;margin-top:16px;font-weight:800;background:#d6ad63;color:#17120f}
+.preview{display:none;width:100%;max-height:350px;object-fit:contain;margin-top:15px;border-radius:12px}.success{display:none;background:#e8f5e9;padding:18px;border-radius:12px;margin-top:18px}
+.small{font-size:13px;color:#777}footer{text-align:center;padding:25px;color:#777}
+</style></head><body>
+<header>MEMENTO <span>HUB</span></header>
+<section class="hero"><h1>Preserve Your Memories</h1><p>Upload your photo and choose the product you want at our stall.</p></section>
+<main><div class="card"><h2>📸 Customer Order</h2>
+<label>Your Name *</label><input id="name" placeholder="Enter your name">
+<label>Product *</label><select id="product"><option value="">Select product</option>
+<option>53 mm Key Chain</option><option>53 mm Fridge Magnet</option><option>53 mm Badge</option>
+<option>44 mm Key Chain</option><option>44 mm Fridge Magnet</option><option>44 mm Badge</option><option>Acrylic Fridge Magnet</option></select>
+<label>Photo *</label><div class="upload"><input id="photo" type="file" accept="image/*"><p class="small">Your photo is for your order only.</p></div>
+<img id="preview" class="preview"><button onclick="submitOrder()">Submit Order</button>
+<div id="success" class="success"></div><p class="small">Please keep your Order ID until you collect your product.</p>
+</div></main><footer>Memento Hub · Preserve Your Memories</footer>
+<script>
+photo.onchange=()=>{if(photo.files[0]){preview.src=URL.createObjectURL(photo.files[0]);preview.style.display='block'}};
+function submitOrder(){if(!name.value.trim()||!product.value||!photo.files[0]){alert('Please fill Name, Product and Photo.');return}
+const id='MH-'+Math.random().toString(36).slice(2,8).toUpperCase();
+success.style.display='block';success.innerHTML='<b>Upload successful ✓</b><br>Order ID: <strong>'+id+'</strong><br>Show this Order ID at the stall.'}
+</script></body></html>
