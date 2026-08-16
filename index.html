@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memento Hub | Stall Product Manager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5efe5;color:#211b16}
+header{background:#17120f;color:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800;font-size:21px}.logo span{color:#d6ad63}
+main{max-width:1100px;margin:auto;padding:28px 5%}.hero{background:linear-gradient(135deg,#17120f,#493521);color:white;padding:48px 5%;border-radius:0 0 28px 28px}.hero h1{font-size:clamp(34px,6vw,60px);margin:8px 0}.hero p{color:#eadfce}
+.card{background:#fff;padding:22px;border-radius:18px;box-shadow:0 8px 28px #0001;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 13px}button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}.gold{background:#d6ad63;color:#17120f}.dark{background:#211b16;color:#fff}.light{background:#eee6d9}.danger{background:#f0d0cc}.hidden{display:none}.pill{display:inline-block;padding:7px 11px;border-radius:20px;background:#eee7db;font-size:13px}
+.product{border:1px solid #eadfce;border-radius:14px;padding:16px;background:#fffaf3}.price{font-size:20px;font-weight:800}.tools{display:flex;gap:8px;flex-wrap:wrap}
+.notice{background:#fff7df;border-left:4px solid #d6ad63;padding:14px;border-radius:8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee}
+footer{background:#17120f;color:#ddd;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<header><div class="logo">MEMENTO <span>HUB</span></div><button class="gold" onclick="login()">Stall Login</button></header>
+<section class="hero"><h1>Product Manager</h1><p>Manage products, prices, sizes and product history for your Memento Hub stall.</p></section>
+<main>
+<section id="login" class="card">
+<h2>🔐 Stall Login</h2>
+<label>Username</label><input id="user" value="admin">
+<label>Password</label><input id="pass" type="password" value="memento123">
+<button class="dark" onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</section>
+
+<section id="panel" class="hidden">
+<div class="notice"><b>Important:</b> The product list below is a starting list. You can add prices and images later. Product changes are saved in this browser.</div>
+
+<div class="card">
+<h2>➕ Add Product</h2>
+<div class="grid">
+<div><label>Product Name *</label><input id="pname" placeholder="e.g. 53 mm Key Chain"></div>
+<div><label>Product Type *</label><input id="ptype" placeholder="e.g. Key Chain"></div>
+<div><label>Size *</label><input id="psize" placeholder="e.g. 53 mm"></div>
+<div><label>Amount (₹) *</label><input id="price" type="number" min="0" placeholder="Enter amount"></div>
+<div><label>Product Image</label><input id="pimage" type="file" accept="image/*"></div>
+</div>
+<button class="gold" onclick="addProduct()">Add Product</button>
+</div>
+
+<div class="card"><h2>📦 Current Product List</h2><div id="products" class="grid"></div></div>
+
+<div class="card">
+<h2>🕘 Product History</h2>
+<p>Every add, edit and delete action is recorded here with date and time.</p>
+<div style="overflow:auto"><table><thead><tr><th>Date & Time</th><th>Action</th><th>Product</th><th>Details</th></tr></thead><tbody id="history"></tbody></table></div>
+</div>
+</section>
+</main>
+<footer>Memento Hub · Preserve Your Memories</footer>
+
+<script>
+const starter=[
+{name:'53 mm Key Chain',type:'Key Chain',size:'53 mm',price:'',image:''},
+{name:'53 mm Fridge Magnet',type:'Fridge Magnet',size:'53 mm',price:'',image:''},
+{name:'53 mm Badge',type:'Badge',size:'53 mm',price:'',image:''},
+{name:'44 mm Key Chain',type:'Key Chain',size:'44 mm',price:'',image:''},
+{name:'44 mm Fridge Magnet',type:'Fridge Magnet',size:'44 mm',price:'',image:''},
+{name:'44 mm Badge',type:'Badge',size:'44 mm',price:'',image:''},
+{name:'Acrylic Fridge Magnet',type:'Fridge Magnet',size:'Acrylic',price:'',image:''}
+];
+let products=JSON.parse(localStorage.getItem('mhProducts')||'null')||starter;
+let history=JSON.parse(localStorage.getItem('mhHistory')||'[]');
+
+function login(){
+ if(user.value==='admin'&&pass.value==='memento123'){panel.classList.remove('hidden');loginMsg.textContent='Login successful ✓';render()}
+ else loginMsg.textContent='Invalid login';
+}
+function save(){localStorage.setItem('mhProducts',JSON.stringify(products));localStorage.setItem('mhHistory',JSON.stringify(history));}
+function log(action,p,details){history.unshift({time:new Date().toLocaleString(),action,product:p,details});save();}
+function addProduct(){
+ let n=pname.value.trim(),t=ptype.value.trim(),s=psize.value.trim(),pr=price.value.trim();
+ if(!n||!t||!s||!pr){alert('Please fill all required fields.');return}
+ let reader=new FileReader(),f=pimage.files[0];
+ reader.onload=()=>{products.push({name:n,type:t,size:s,price:pr,image:f?reader.result:''});log('Added',n,`Size: ${s}; Amount: ₹${pr}`);clear();render()};
+ if(f)reader.readAsDataURL(f);else reader.onload();
+}
+function clear(){pname.value=ptype.value=psize.value=price.value='';pimage.value=''}
+function editProduct(i){
+ let p=products[i],n=prompt('Product name',p.name);if(n===null)return;
+ let pr=prompt('Amount (₹)',p.price);if(pr===null)return;
+ let s=prompt('Size',p.size);if(s===null)return;
+ let old=`${p.name} / ₹${p.price} / ${p.size}`;p.name=n;p.price=pr;p.size=s;
+ log('Edited',p.name,`Before: ${old} → After: ${p.name} / ₹${p.price} / ${p.size}`);render();
+}
+function deleteProduct(i){let p=products[i];if(!confirm('Delete '+p.name+'?'))return;products.splice(i,1);log('Deleted',p.name,`Size: ${p.size}; Amount: ₹${p.price}`);render()}
+function render(){
+ productsDiv.innerHTML=products.map((p,i)=>`<div class="product">${p.image?`<img src="${p.image}" style="width:100%;height:150px;object-fit:cover;border-radius:10px">`:''}<h3>${p.name}</h3><span class="pill">${p.type} · ${p.size}</span><p class="price">${p.price?'₹'+p.price:'Price not set'}</p><div class="tools"><button class="gold" onclick="editProduct(${i})">Edit</button><button class="danger" onclick="deleteProduct(${i})">Delete</button></div></div>`).join('');
+ historyBody.innerHTML=history.length?history.map(h=>`<tr><td>${h.time}</td><td>${h.action}</td><td>${h.product}</td><td>${h.details}</td></tr>`).join(''):'<tr><td colspan="4">No history yet.</td></tr>';
+}
+const productsDiv=document.getElementById('products'),historyBody=document.getElementById('history');
+</script>
+</body>
+</html>
